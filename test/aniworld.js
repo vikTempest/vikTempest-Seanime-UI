@@ -42,15 +42,15 @@ const searchIndex = {
 const site = {}
 const searches = []
 function show(slug, counts, films) {
-    const base = `/anime/stream/${slug}`
+    const base = `/anime/${slug}`
     site[base] = Object.keys(counts).map((n) => `<li><a href="${base}/staffel-${n}" title="Staffel ${n}">${n}</a></li>`).join("") +
-        (films ? `<li><a href="${base}/filme">Filme</a></li>` : "")
+        (films ? `<li><a href="${base}/staffel-0">Filme</a></li>` : "")
     Object.keys(counts).forEach((n) => {
         site[`${base}/staffel-${n}`] = site[base] + Array.from({ length: counts[n] }, (_, i) =>
             `<tr data-episode-id="${n}${i}"><td><a href="${base}/staffel-${n}/episode-${i + 1}">Folge ${i + 1}</a></td>` +
             `<td><a href="${base}/staffel-${n}/episode-${i + 1}"><i class="icon VidMoly"></i></a></td></tr>`).join("")
     })
-    if (films) site[`${base}/filme`] = `<a href="${base}/filme/film-1">Film 1</a><a href="${base}/filme/film-2">Film 2</a>`
+    if (films) site[`${base}/staffel-0`] = `<a href="${base}/staffel-0/episode-1">Film 1</a><a href="${base}/staffel-0/episode-2">Film 2</a>`
 }
 show("demon-slayer-kimetsu-no-yaiba", { 1: 26, 2: 18, 3: 11 }, true)
 show("food-wars-shokugeki-no-sma", { 1: 24, 2: 13, 3: 24, 4: 12, 5: 13 })
@@ -58,9 +58,10 @@ show("black-clover", { 1: 51, 2: 51, 3: 52, 4: 16, 5: 3 }, true)
 show("rezero-starting-life-in-another-world", { 1: 25, 2: 25 })
 show("overlord", { 1: 13, 2: 13, 3: 13, 4: 13 })
 
+// Markup of aniworld.to since Dec 2026
 const hosters = (items) => "<ul>" + items.map(([lang, hoster, target]) =>
-    `<li class="episodeLink1" data-lang-key="${lang}" data-link-id="1" data-link-target="${target}" data-external-embed="false">` +
-    `<a class="watchEpisode" href="${target}"><i class="icon ${hoster}" title="Hoster ${hoster}"></i><h4>${hoster}</h4></a></li>`).join("") + "</ul>"
+    `<li class="hb-host-li" data-hb-link-id="1"><button type="button"\n class="link-box dropdown-item hb-item hb-host-item"\n data-link-id="1"\n data-play-url="${target}"\n data-auto-embed="1"\n data-provider-name="${hoster}"\n data-language-label="x"\n data-language-id="${lang}">` +
+    `<span class="hb-item__text">${hoster}</span></button></li>`).join("") + "</ul>"
 
 async function fetchStub(url, opts) {
     opts = opts || {}
@@ -70,12 +71,12 @@ async function fetchStub(url, opts) {
         const edges = m && m.prequel ? [{ relationType: "PREQUEL", node: { id: m.prequel[0], type: "ANIME", format: m.prequel[1] } }] : []
         return { json: async () => ({ data: { Media: m ? { id, format: m.format, episodes: m.episodes, title: { romaji: m.title }, relations: { edges } } : null } }) }
     }
-    if (url === "https://aniworld.to/ajax/search") {
-        const kw = decodeURIComponent(opts.body.replace("keyword=", ""))
+    if (url.startsWith("https://aniworld.to/api/search/suggest?term=")) {
+        const kw = decodeURIComponent(url.split("term=")[1])
         searches.push(kw)
         const slug = searchIndex[kw]
-        const list = slug ? [{ link: `/anime/stream/${slug}`, title: `<em>${kw}</em>` }, { link: "/support/anime", title: "x" }] : []
-        return { status: 200, text: async () => JSON.stringify(list) }
+        const shows = slug ? [{ url: `/anime/${slug}`, name: kw }, { url: "/support/anime", name: "x" }] : []
+        return { status: 200, text: async () => JSON.stringify({ shows, episodes: [] }) }
     }
     if (url === "https://aniworld.to/redirect/vm-broken") return { url: "https://vidmoly.net/w/dead", text: async () => "" }
     if (url === "https://aniworld.to/redirect/vm") return { url: "https://vidmoly.net/w/abc123", text: async () => "<html>Checking your browser</html>" }
@@ -122,7 +123,7 @@ async function check(name, fn) {
         assert.strictEqual(r[0].title, "Kimetsu no Yaiba")
         const eps = await p.findEpisodes(r[0].id)
         assert.strictEqual(eps.length, 26)
-        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/stream/demon-slayer-kimetsu-no-yaiba/staffel-1/episode-1")
+        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/demon-slayer-kimetsu-no-yaiba/staffel-1/episode-1")
     })
     await check("Black Clover new season: episode 171 on, that is Staffel 5", async () => {
         const r = await search("Black Clover (2026)", 302)
@@ -130,7 +131,7 @@ async function check(name, fn) {
         const eps = await p.findEpisodes(r[0].id)
         assert.strictEqual(eps.length, 3)
         assert.strictEqual(eps.map((e) => e.number).join(","), "1,2,3")
-        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/stream/black-clover/staffel-5/episode-1")
+        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/black-clover/staffel-5/episode-1")
     })
     await check("Black Clover first entry: all 170 episodes across Staffel 1-4", async () => {
         const r = await search("Black Clover", 300, true)
@@ -138,22 +139,22 @@ async function check(name, fn) {
         const eps = await p.findEpisodes(r[0].id)
         assert.strictEqual(eps.length, 170)
         assert.strictEqual(eps[51].number, 52)
-        assert.strictEqual(eps[51].url, "https://aniworld.to/anime/stream/black-clover/staffel-2/episode-1")
-        assert.strictEqual(eps[169].url, "https://aniworld.to/anime/stream/black-clover/staffel-4/episode-16")
+        assert.strictEqual(eps[51].url, "https://aniworld.to/anime/black-clover/staffel-2/episode-1")
+        assert.strictEqual(eps[169].url, "https://aniworld.to/anime/black-clover/staffel-4/episode-16")
     })
     await check("Demon Slayer Yuukaku-hen: after Mugen Ressha-hen in the same Staffel", async () => {
         const r = await search("Kimetsu no Yaiba: Yuukaku-hen", 103)
         assert.strictEqual(r[0].id, "demon-slayer-kimetsu-no-yaiba|s:3|b:33|e:11")
         const eps = await p.findEpisodes(r[0].id)
         assert.strictEqual(eps.length, 11)
-        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/stream/demon-slayer-kimetsu-no-yaiba/staffel-2/episode-8")
+        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/demon-slayer-kimetsu-no-yaiba/staffel-2/episode-8")
     })
     await check("Food Wars San no Sara: Staffel 3 episodes 1-12", async () => {
         const r = await search("Shokugeki no Souma: San no Sara", 202, true)
         assert.strictEqual(r[0].id, "food-wars-shokugeki-no-sma|s:3|b:37|e:12|dub")
         const eps = await p.findEpisodes(r[0].id)
         assert.strictEqual(eps.length, 12)
-        assert.strictEqual(eps[0].id, "/anime/stream/food-wars-shokugeki-no-sma/staffel-3/episode-1|dub")
+        assert.strictEqual(eps[0].id, "/anime/food-wars-shokugeki-no-sma/staffel-3/episode-1|dub")
     })
     await check("Food Wars Tootsuki Ressha-hen: Staffel 3 episodes 13-24 as 1-12", async () => {
         const r = await search("Shokugeki no Souma: San no Sara - Tootsuki Ressha-hen", 203)
@@ -161,19 +162,19 @@ async function check(name, fn) {
         const eps = await p.findEpisodes(r[0].id)
         assert.strictEqual(eps.length, 12)
         assert.strictEqual(eps[0].number, 1)
-        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/stream/food-wars-shokugeki-no-sma/staffel-3/episode-13")
+        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/food-wars-shokugeki-no-sma/staffel-3/episode-13")
     })
     await check("Food Wars Shin no Sara: Staffel 4", async () => {
         const r = await search("Shokugeki no Souma: Shin no Sara", 204)
         const eps = await p.findEpisodes(r[0].id)
         assert.strictEqual(eps.length, 12)
-        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/stream/food-wars-shokugeki-no-sma/staffel-4/episode-1")
+        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/food-wars-shokugeki-no-sma/staffel-4/episode-1")
     })
     await check("title season above AniList's count: season number, not the count", async () => {
         const r = await search("Overlord IV", 400)
         assert.strictEqual(r[0].id, "overlord|s:4")
         const eps = await p.findEpisodes(r[0].id)
-        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/stream/overlord/staffel-4/episode-1")
+        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/overlord/staffel-4/episode-1")
     })
     await check("unknown on AniList, season from the title", async () => {
         const r = await search("Re:Zero kara Hajimeru Isekai Seikatsu 2nd Season", 999, true)
@@ -187,7 +188,7 @@ async function check(name, fn) {
     })
     await check("second cour that is its own Staffel on aniworld.to", async () => {
         const eps = await p.findEpisodes("overlord|s:1|o:13")
-        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/stream/overlord/staffel-2/episode-1")
+        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/overlord/staffel-2/episode-1")
     })
     await check("missing Staffel: clear error", async () => {
         await assert.rejects(() => p.findEpisodes("rezero-starting-life-in-another-world|s:5"), /keine Staffel 5.*nur 1, 2/)
@@ -197,7 +198,7 @@ async function check(name, fn) {
         assert.strictEqual(r[0].id, "demon-slayer-kimetsu-no-yaiba|movie")
         const eps = await p.findEpisodes(r[0].id)
         assert.strictEqual(eps.length, 1)
-        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/stream/demon-slayer-kimetsu-no-yaiba/filme/film-1")
+        assert.strictEqual(eps[0].url, "https://aniworld.to/anime/demon-slayer-kimetsu-no-yaiba/staffel-0/episode-1")
     })
     await check("stream: German dub from VidMoly, past Cloudflare, m3u8 with VidMoly Referer", async () => {
         site["/ep1"] = hosters([["3", "VidMoly", "/redirect/sub"], ["1", "VOE", "/redirect/voe"], ["1", "VidMoly", "/redirect/vm"]])

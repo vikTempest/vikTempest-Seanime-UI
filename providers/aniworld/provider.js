@@ -51,6 +51,7 @@ function baseTitle(title) {
         .replace(/\((?:tv|\d{4})\)/ig, " ")
         .replace(/\bmovie\b/ig, " ")
         .replace(/\s+/g, " ")
+        .replace(/\s+:/g, ":")
         .replace(/[\s:\-–]+$/, "")
         .trim()
 }
@@ -164,7 +165,7 @@ async function page(url) {
 // Staffel number -> page url, from a show page
 function seasonLinks(showHtml, slug) {
     const links = {}
-    const re = new RegExp(`href="(/anime/stream/${escapeRe(slug)}/staffel-(\\d+))"`, "g")
+    const re = new RegExp(`href="(/anime/${escapeRe(slug)}/staffel-(\\d+))"`, "g")
     let m
     while ((m = re.exec(showHtml)) !== null) {
         const n = parseInt(m[2], 10)
@@ -177,7 +178,7 @@ function seasonLinks(showHtml, slug) {
 function episodeLinks(html, slug, season) {
     const out = []
     const seen = {}
-    const re = new RegExp(`href="(/anime/stream/${escapeRe(slug)}/staffel-${season}/episode-(\\d+))"`, "g")
+    const re = new RegExp(`href="(/anime/${escapeRe(slug)}/staffel-${season}/episode-(\\d+))"`, "g")
     let m
     while ((m = re.exec(html)) !== null) {
         if (seen[m[1]]) continue
@@ -187,18 +188,6 @@ function episodeLinks(html, slug, season) {
     return out.sort((a, b) => a.number - b.number)
 }
 
-function movieLinks(html, slug) {
-    const out = []
-    const seen = {}
-    const re = new RegExp(`href="(/anime/stream/${escapeRe(slug)}/filme/film-(\\d+))"`, "g")
-    let m
-    while ((m = re.exec(html)) !== null) {
-        if (seen[m[1]]) continue
-        seen[m[1]] = true
-        out.push({ url: SITE + m[1], number: parseInt(m[2], 10) })
-    }
-    return out.sort((a, b) => a.number - b.number)
-}
 
 function escapeRe(s) {
     return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
@@ -207,14 +196,17 @@ function escapeRe(s) {
 // Hoster links on an episode page: [{ lang, hoster, target }]
 function hosterLinks(html) {
     const out = []
-    String(html).split(/<li\b/).slice(1).forEach((block) => {
-        const head = block.slice(0, block.indexOf(">") + 1)
-        const lang = (head.match(/data-lang-key="(\d+)"/) || [])[1]
-        const target = (head.match(/data-link-target="([^"]+)"/) || [])[1]
-        if (!lang || !target) return
-        const hoster = (block.match(/<h4>\s*([^<]+?)\s*<\/h4>/) || block.match(/class="icon\s+([A-Za-z0-9]+)"/) || [])[1] || ""
-        out.push({ lang: lang, hoster: hoster.trim(), target: target.startsWith("http") ? target : SITE + target })
-    })
+    // aniworld.to since Dec 2026: <button ... data-play-url="/r?t=..." data-provider-name="Vidmoly" data-language-id="3">
+    const re = /<button\b[^>]*\bdata-play-url="[^"]+"[^>]*>/g
+    let m
+    while ((m = re.exec(String(html))) !== null) {
+        const tag = m[0]
+        const attr = (name) => ((tag.match(new RegExp(`\\b${name}="([^"]*)"`)) || [])[1] || "").replace(/&amp;/g, "&")
+        const target = attr("data-play-url")
+        const lang = attr("data-language-id")
+        if (!lang || !target) continue
+        out.push({ lang: lang, hoster: attr("data-provider-name").trim(), target: target.startsWith("http") ? target : SITE + target })
+    }
     return out
 }
 
@@ -308,24 +300,24 @@ class Provider {
     }
 
     async lookup(keyword) {
-        const res = await fetch(`${SITE}/ajax/search`, {
-            method: "POST",
+        // Needs at least 3 characters, like the search box on the site
+        if (String(keyword).trim().length < 3) return []
+        const res = await fetch(`${SITE}/api/search/suggest?term=${encodeURIComponent(keyword)}`, {
             headers: {
                 "User-Agent": UA,
-                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                "Accept": "application/json",
                 "X-Requested-With": "XMLHttpRequest",
                 "Referer": SITE + "/",
             },
-            body: "keyword=" + encodeURIComponent(keyword),
         })
-        let list
-        try { list = JSON.parse(await res.text()) } catch (e) { return [] }
-        if (!Array.isArray(list)) return []
+        let data
+        try { data = JSON.parse(await res.text()) } catch (e) { return [] }
+        const list = (data && Array.isArray(data.shows)) ? data.shows : []
         const shows = []
         list.forEach((item) => {
-            const m = item && String(item.link || "").match(/^\/anime\/stream\/([^/?#]+)\/?$/)
+            const m = item && String(item.url || "").match(/^\/anime\/(?:stream\/)?([^/?#]+)\/?$/)
             if (!m || shows.some((s) => s.slug === m[1])) return
-            const title = String(item.title || "").replace(/<[^>]*>/g, "").replace(/&#8230;/g, "...").replace(/&amp;/g, "&").trim()
+            const title = String(item.name || "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").trim()
             shows.push({ slug: m[1], title: title || m[1] })
         })
         return shows
@@ -367,7 +359,7 @@ class Provider {
         return shows.map((s) => ({
             id: makeId(s.slug, info),
             title: s.title,
-            url: `${SITE}/anime/stream/${s.slug}`,
+            url: `${SITE}/anime/${s.slug}`,
             subOrDub: query.dub ? "dub" : "sub",
         }))
     }
@@ -375,7 +367,7 @@ class Provider {
     async findEpisodes(id) {
         const q = readId(id)
         const tag = q.dub ? "|dub" : ""
-        const showUrl = `${SITE}/anime/stream/${q.slug}`
+        const showUrl = `${SITE}/anime/${q.slug}`
         const show = await page(showUrl)
         const toDetails = (list) => list.map((e, i) => ({
             id: e.url.replace(SITE, "") + tag,
@@ -385,7 +377,8 @@ class Provider {
         }))
 
         if (q.movie) {
-            const films = movieLinks(await page(`${showUrl}/filme`), q.slug)
+            // Films are "Staffel 0" on aniworld.to
+            const films = episodeLinks(await page(`${showUrl}/staffel-0`), q.slug, 0)
             if (!films.length) throw new Error(`AniWorld hat keine Filme für "${q.slug}".`)
             return toDetails(films.slice(0, 1))
         }
