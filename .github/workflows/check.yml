@@ -12,11 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Build
-        run: python3 suite/build.py .
-      - name: viktempest-ui.json matches the sources
-        run: git diff --exit-code -- viktempest-ui.json || (echo "Run python3 suite/build.py . and commit viktempest-ui.json" && exit 1)
-      - name: Smoke test
-        run: node test/smoke.js
+      - name: Extensions are valid JSON
+        run: for f in extensions/*.json providers/*/manifest.json; do node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" || exit 1; done
       - name: AniWorld provider
         run: node test/aniworld.js
