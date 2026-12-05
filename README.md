@@ -1,6 +1,106 @@
+<div align="center">
+
 # VikTempest Seanime UI
 
-Eine Erweiterung für Seanime mit allem drin:
+**Eine neue Oberfläche für [Seanime](https://seanime.app): Netflix-Look, Staffeln wie eine Serie, Manga-Seite, Verlauf und mehr.**
+
+![Version](https://img.shields.io/badge/version-2.0.0-e50914)
+![Seanime](https://img.shields.io/badge/Seanime-Plugin-1f1f1f)
+![Sprache](https://img.shields.io/badge/Sprache-Deutsch-444)
+[![Check](https://github.com/vikTempest/vikTempest-Seanime-UI/actions/workflows/check.yml/badge.svg)](https://github.com/vikTempest/vikTempest-Seanime-UI/actions/workflows/check.yml)
+
+![VikTempest Anime UI](docs/images/banner.png)
+
+</div>
+
+## Inhalt
+
+- [Überblick](#überblick)
+- [Schnellstart](#schnellstart)
+- [VikTempest Anime UI](#viktempest-anime-ui)
+- [Manga Auto-Pause](#manga-auto-pause)
+- [Comick (ohne AniList)](#comick-ohne-anilist)
+- [Custom CSS](#custom-css)
+- [VikTempest Seanime UI (Season Switcher, Ratings, Extras)](#viktempest-seanime-ui-season-switcher-ratings-extras)
+- [AniWorld-Provider](#aniworld-provider)
+- [Voraussetzungen und Datenschutz](#voraussetzungen-und-datenschutz)
+- [Für Entwickler](#für-entwickler)
+
+## Überblick
+
+Version 2.0.0 bündelt alle Erweiterungen in einem Repo. Alle laufen nebeneinander, du installierst nur, was du brauchst.
+
+| Erweiterung | Typ | Version | Was sie macht |
+|---|---|---|---|
+| **VikTempest Anime UI** | Plugin | 2.0.0 | Startseite im Netflix-Stil, Kalender „Diese Woche“, Top 10 der Season, „Weil du X geschaut hast“, Trailer, Verlauf für Anime und Manga |
+| **VikTempest Seanime UI** | Plugin | 2.0.0 | Season Switcher, AniList Custom Ratings, Theme, Extras (Bildschirmschoner, Schlaftimer, Schnellsuche), Manga-Seite |
+| **Manga Auto-Pause** | Plugin | 2.0.0 | Setzt Manga automatisch auf „Pausiert“, wenn du sie lange nicht gelesen hast |
+| **Comick (ohne AniList)** | Custom Source | 2.0.0 | Manga, die es auf AniList nicht gibt, über Comick und MangaUpdates |
+| **AniWorld DE** | Online-Stream-Provider | – | Deutscher Dub und Sub von aniworld.to mit richtiger Staffelzuordnung |
+| **Custom CSS** | CSS | 2.0.0 | Netflix-Look für Seanime selbst, Farben aus deinem Seanime-Theme |
+
+## Schnellstart
+
+In Seanime **Extensions → Add extensions → Install from URL** öffnen und den Link der gewünschten Erweiterung einfügen:
+
+| Erweiterung | Link zum Installieren |
+|---|---|
+| VikTempest Anime UI | `https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/extensions/viktempest-anime-ui.json` |
+| VikTempest Seanime UI | `https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/viktempest-ui.json` |
+| Manga Auto-Pause | `https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/extensions/viktempest-autopause.json` |
+| Comick (ohne AniList) | `https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/extensions/comick-source.json` |
+| AniWorld DE | `https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/providers/aniworld/manifest.json` |
+
+Danach die Erweiterung aktivieren und die angefragten Berechtigungen bestätigen. **Updates kommen automatisch:** Jede Erweiterung zeigt auf ihre Datei in diesem Repo, Seanime meldet neue Versionen unter **Extensions**.
+
+> **Hattest du die Testversion installiert?** „VikTempest Anime UI (Test)“ ist dieselbe Erweiterung mit derselben ID. Installiere sie einmal über den Link oben, ohne sie vorher zu deinstallieren. Danach bekommt sie Updates von hier.
+
+## VikTempest Anime UI
+
+Die neue Oberfläche für Serien, Staffeln und den Player.
+
+| | |
+|---|---|
+| ![Heute neu](docs/images/heute-neu.png) | ![Weil du geschaut hast](docs/images/weil-du-banner.png) |
+| ![Trailer](docs/images/trailer-knopf.png) | ![Verlauf](docs/images/verlauf-seite.png) |
+
+- **Diese Woche:** Kalender von heute bis in sechs Tagen mit genauer Uhrzeit jeder Folge. Neue Folgen, die du noch nicht gesehen hast, stehen unter „Heute“ mit „Neu“. Erwartete Manga-Kapitel von Comick erscheinen gestrichelt.
+- **Top 10 dieser Season** mit großen Rängen und **„Weil du X geschaut hast“** mit Empfehlungen zu deinen zuletzt beendeten Anime, inklusive Jahr und Bewertung.
+- **Trailer** direkt aus dem Banner.
+- **Nächste Folge:** Bist du bei einem laufenden Anime aktuell, steht auf seiner Seite, wann die nächste Folge kommt.
+- **Verlauf** für Anime und Manga, auf Wunsch über ein privates GitHub Gist zwischen mehreren Geräten synchronisiert.
+- **Discover-Suche** findet Anime und Manga in einer Anfrage.
+- **Manga-Seite:** pausierte Manga mit neuen Kapiteln werden hervorgehoben, Kapitelnamen von Quellen wie Atsumaru werden vereinheitlicht.
+- **Eigene Einstellungen** in der Erweiterung, siehe Bild unten.
+
+![Einstellungen](docs/images/einstellungen.png)
+
+**Berechtigungen:** AniList, AniList-Token, Datenbank, Wiedergabe, Einstellungen, Speicher sowie Netzwerkzugriff auf `api.comick.dev` (Kapitel-Infos) und `api.github.com` / `gist.githubusercontent.com` (nur für den optionalen Verlauf-Sync).
+
+## Manga Auto-Pause
+
+Setzt Manga auf **Pausiert**, wenn du sie eine einstellbare Zeit nicht angefasst hast und neue Kapitel erschienen sind. Bist du auf dem neuesten Kapitel, bleiben sie auf **Lesen**. Die Einstellung findest du oben im Pause-Symbol.
+
+Comick wird höchstens einmal am Tag pro Manga gefragt.
+
+## Comick (ohne AniList)
+
+Eine Custom Source für Manga, die es auf AniList nicht gibt (zum Beispiel *The Beginning After the End*). Gesucht wird über Comick, die Infos kommen von MangaUpdates. Seanime trackt diese Manga lokal, gelesen wird über eine normale Manga-Quelle wie Atsumaru.
+
+## Custom CSS
+
+Netflix-Look für Seanime selbst. Den Inhalt von [`css/viktempest-anime-ui.css`](css/viktempest-anime-ui.css) unter **Einstellungen → User Interface → CSS → Custom CSS** einfügen und speichern.
+
+Die Farben kommen aus deinem Seanime-Theme. Empfohlen:
+
+- **Theme:** eigene Farben an, Akzent- und Hintergrundfarbe frei wählbar
+- **User Interface → Sorting → Continue watching sorting:** „Most recent watch“ mit eingeschalteter Watch continuity
+
+> Nutzt du das Theme der VikTempest Seanime UI, brauchst du dieses CSS nicht. Beides gleichzeitig kann sich überschneiden.
+
+## VikTempest Seanime UI (Season Switcher, Ratings, Extras)
+
+![Discover-Suche](docs/images/discover-suche.png)
 
 - **Season Switcher:** Staffeln wie eine Serie: eine Karte pro Serie mit deinem Stand, Staffel-Dropdown über der Folgenliste, Folgenliste entweder alle Staffeln in einer Liste (ohne Dropdown) oder pro Staffel (mit Dropdown), nächste Staffel unter „Continue watching“
 - **AniList Custom Ratings:** Bewertungskategorien und Custom Lists
@@ -11,7 +111,7 @@ Eine Erweiterung für Seanime mit allem drin:
 
 Sprachen: Deutsch, English, Español, Português, 日本語
 
-## Installation
+### Installation
 
 In Seanime unter **Extensions** auf „Add extensions“ klicken und unter „Install from URL“ diesen Link einfügen:
 
@@ -28,23 +128,9 @@ Beim ersten Start passieren zwei Dinge:
 
 **Umstieg von den einzelnen Plugins:** Deinstalliere unter **Extensions** vorher **Season Switcher** und **AniList Custom Ratings**, sonst läuft alles doppelt. Den einzelnen Season Switcher (`season-switcher.json`) gibt es nicht mehr. Hast du das Netflix-Theme unter Einstellungen → User Interface → CSS eingefügt, leere dort die Felder. Deine Bewertungen und Listen liegen auf AniList und bleiben erhalten.
 
-## AniWorld-Provider
+![Manga-Seite](docs/images/manga-seite.png)
 
-„AniWorld DE“ ist ein eigener, neu geschriebener Provider für aniworld.to (deutscher Dub und Sub, Stream über VidMoly).
-
-- **Richtige Staffel:** AniList und AniWorld teilen Serien oft verschieden auf. Black Clover ist auf AniList ein Anime mit 170 Folgen, auf AniWorld Staffel 1 bis 4. Darum zählt der Provider über AniList die Folgen aller Staffeln davor und nimmt ab der passenden Folge die Episoden auf AniWorld, egal in welcher Staffel sie dort liegen. Geht das nicht, entscheidet die Staffelnummer aus dem Titel („Season 2“, „2nd Season“, „II“, „Staffel 2“) oder aus AniList.
-- **Zweite Hälfte einer Staffel** (z. B. Food Wars „San no Sara – Tootsuki Ressha-hen“) bekommt die Folgen hinter der ersten Hälfte.
-- **Stream:** VidMoly mit dem nötigen Referer, sonst lädt der Player endlos. Fehlt VidMoly, sagt die Fehlermeldung, welche Hoster und Sprachen AniWorld für die Folge hat.
-
-Installieren: unter **Extensions** → „Add extensions“ → „Install from URL“:
-
-```
-https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/providers/aniworld/manifest.json
-```
-
-Vorher alle anderen AniWorld-Einträge unter **Extensions** deinstallieren. Danach beim Stream „AniWorld DE“ wählen. Passt eine Staffel trotzdem nicht, hilft „Manual match“ beim Stream.
-
-## Einstellungen
+### Einstellungen
 
 Alle Einstellungen stehen auf einer eigenen Seite. So kommst du hin:
 
@@ -65,7 +151,7 @@ Die meisten Einstellungen gelten sofort nach dem Speichern, spätestens beim nä
 
 Unter **Status** siehst du, ob die Erweiterung die Teile von Seanime findet, mit denen sie arbeitet. Steht dort nach einem Seanime-Update „noch nicht gesehen“, obwohl du die passende Seite geöffnet hast, hat das Update etwas verändert.
 
-## Season Switcher
+### Season Switcher
 
 **Startseite:** Jede Serie erscheint nur noch einmal. Liegen z. B. Staffel 1 und Staffel 2 im selben Bereich (etwa „Currently watching“ oder „Completed“), bleibt nur eine Karte stehen. Bei „Continue watching“ bleibt die früheste Staffel, also die, bei der du gerade bist. Stehen die Staffeln in verschiedenen Bereichen (Staffel 1 bei „Completed“, Staffel 2 bei „Watching“), bleiben beide sichtbar.
 
@@ -87,11 +173,11 @@ Die Erweiterung ist auf **Online-Streaming** ausgelegt. Willst du Seanime so, wi
 
 Deine Listen bleiben unverändert: Jede Staffel bleibt auf AniList ein eigener Eintrag.
 
-### Wie die Staffeln gefunden werden
+#### Wie die Staffeln gefunden werden
 
 Die Erweiterung folgt auf AniList den Verknüpfungen „Prequel“ und „Sequel“ und sortiert alles nach Startdatum. Als Staffel zählen TV-Serien, Kurzserien und ONAs. Filme, OVAs und Specials werden mit durchlaufen (damit ein Film zwischen zwei Staffeln die Kette nicht unterbricht), aber nur angezeigt, wenn du das einschaltest. Gibt es nur eine Staffel, erscheint kein Dropdown.
 
-### AniList-Limit
+#### AniList-Limit
 
 AniList erlaubt nur 30 Anfragen pro Minute, und Seanime braucht die meisten davon selbst (vor allem direkt nach dem Öffnen einer Seite). Die Erweiterung hält sich deshalb stark zurück:
 
@@ -100,7 +186,7 @@ AniList erlaubt nur 30 Anfragen pro Minute, und Seanime braucht die meisten davo
 - Musste eine Anfrage auf AniList warten oder kam „too many requests“, macht die ganze Erweiterung eine Pause (1 Minute, bei Wiederholung länger, bis 10 Minuten).
 - Das Staffel-Dropdown lädt dann von selbst nach, sobald wieder Platz ist.
 
-## Extras
+### Extras
 
 **Bildschirmschoner:** Machst du eine Weile nichts (Standard 5 Minuten), zeigt Seanime die Anime aus dem großen Banner der Startseite (gerade beliebt auf AniList) bildschirmfüllend mit Titel, Beschreibung und Uhr. Mit „Ansehen“ öffnest du den gezeigten Anime, mit dem Knopf unten in der Mitte (oder Esc) kommst du zurück. Während ein Video läuft, kommt er nie. Ist AniList nicht erreichbar, zeigt er Anime von deiner Liste.
 
@@ -126,7 +212,7 @@ Voraussetzung für beides: In Seanimes Einstellungen ist „Watch continuity“ 
 
 **Schnellsuche:** Strg+K (am Mac Cmd+K) sucht in deiner Liste, zeigt oben „Weiterschauen“ und bietet Aktionen wie Schlaftimer oder Einstellungen. Im Browser kann Strg+K schon belegt sein, dann geht es über das Symbol oben.
 
-## Manga-Seite
+### Manga-Seite
 
 Die Manga-Seite sieht jetzt aus wie die Startseite. Oben steht ein großes **Banner** mit gerade beliebten Manga (wechselt alle 8 Sekunden, mit Beschreibung, „Öffnen“/„Kapitel X lesen“ und „Merken“). In den Einstellungen unter „Manga-Seite“ kannst du stattdessen zeigen, was du gerade liest, Seanimes eigenes Banner nehmen oder es ausschalten.
 
@@ -144,11 +230,34 @@ Oben rechts auf **„Anpassen“** klicken: Reihen per Haken ein- und ausschalte
 
 Seanimes eigene Listen (Geplant, Fertig usw.) stehen weiter darunter, nur das doppelte „Continue reading“ ist weg. Das lässt sich in den Einstellungen unter „Manga-Seite“ ändern. Deine eigenen Reihen kommen aus Seanimes Speicher, für die anderen Reihen fragt die Seite AniList einmal und merkt sich das Ergebnis 6 Stunden.
 
-## Auf dem Handy
+### Auf dem Handy
 
 Die Erweiterung läuft auf dem Seanime-Server und funktioniert deshalb auch im Handy-Browser, ohne extra Einstellung. Das Staffel-Dropdown nutzt dort die ganze Breite und ist groß genug zum Tippen.
 
 Seanime schickt Seitenwechsel von Plugins an alle offenen Geräte. Springt eine Seite unerwartet, während Seanime gleichzeitig auf PC und Handy offen ist, schließ Seanime auf dem Gerät, das du gerade nicht nutzt.
+
+## AniWorld-Provider
+
+„AniWorld DE“ ist ein eigener, neu geschriebener Provider für aniworld.to (deutscher Dub und Sub, Stream über VidMoly).
+
+- **Richtige Staffel:** AniList und AniWorld teilen Serien oft verschieden auf. Black Clover ist auf AniList ein Anime mit 170 Folgen, auf AniWorld Staffel 1 bis 4. Darum zählt der Provider über AniList die Folgen aller Staffeln davor und nimmt ab der passenden Folge die Episoden auf AniWorld, egal in welcher Staffel sie dort liegen. Geht das nicht, entscheidet die Staffelnummer aus dem Titel („Season 2“, „2nd Season“, „II“, „Staffel 2“) oder aus AniList.
+- **Zweite Hälfte einer Staffel** (z. B. Food Wars „San no Sara – Tootsuki Ressha-hen“) bekommt die Folgen hinter der ersten Hälfte.
+- **Stream:** VidMoly mit dem nötigen Referer, sonst lädt der Player endlos. Fehlt VidMoly, sagt die Fehlermeldung, welche Hoster und Sprachen AniWorld für die Folge hat.
+
+Installieren: unter **Extensions** → „Add extensions“ → „Install from URL“:
+
+```
+https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/providers/aniworld/manifest.json
+```
+
+Vorher alle anderen AniWorld-Einträge unter **Extensions** deinstallieren. Danach beim Stream „AniWorld DE“ wählen. Passt eine Staffel trotzdem nicht, hilft „Manual match“ beim Stream.
+
+## Voraussetzungen und Datenschutz
+
+- Seanime mit Plugin-Unterstützung (getestet mit Seanime Denshi 3.10).
+- Ein verbundenes AniList-Konto.
+- Alle Erweiterungen laufen lokal auf deinem Seanime-Server. Daten gehen nur an AniList, Comick, MangaUpdates, aniworld.to und, falls du den Verlauf-Sync einschaltest, an dein eigenes privates GitHub Gist.
+- AniList erlaubt 30 Anfragen pro Minute. Die Erweiterungen halten sich zurück und machen bei „too many requests“ eine Pause.
 
 ## Für Entwickler
 
@@ -157,6 +266,9 @@ Seanime schickt Seitenwechsel von Plugins an alle offenen Geräte. Springt eine 
 - `src/plugin.js`: Season Switcher
 - `src/extras.js`: Extras (Bildschirmschoner, Schlaftimer, neue Staffeln, Filler, Rechtsklick, Bewerten, Schnellsuche)
 - `src/manga.js`: Manga-Seite mit Reihen wie auf der Startseite
+- `extensions/`: VikTempest Anime UI, Manga Auto-Pause und Comick-Source als fertige JSON-Dateien
+- `css/viktempest-anime-ui.css`: Custom CSS zur Anime UI
+- `docs/images/`: Bilder für diese README
 - `suite/ratings/plugin.js`: AniList Custom Ratings (Kopie aus dem Repo custom-ratings-.5-options)
 - `suite/theme/`: Netflix-Theme (Desktop und Handy). Die Dateien bleiben direkt als Custom CSS nutzbar. Beim Bauen werden die festen Farben durch die Farben des gewählten Schemas ersetzt.
 - `test/smoke.js`: startet die Erweiterung mit nachgebauten Seanime-Schnittstellen und prüft die wichtigsten Abläufe
