@@ -57,11 +57,28 @@ show("food-wars-shokugeki-no-sma", { 1: 24, 2: 13, 3: 24, 4: 12, 5: 13 })
 show("black-clover", { 1: 51, 2: 51, 3: 52, 4: 16, 5: 3 }, true)
 show("rezero-starting-life-in-another-world", { 1: 25, 2: 25 })
 show("overlord", { 1: 13, 2: 13, 3: 13, 4: 13 })
+// Staffel with announced episodes 11-13, marked like aniworld.to does
+{
+    const base = "/anime/the-ramparts-of-ice"
+    const nav = Array.from({ length: 13 }, (_, i) => `<li><a href="${base}/staffel-1/episode-${i + 1}" class=" alphabet-link nav-link ${i >= 10 ? "  upcoming" : ""}">${i + 1}</a></li>`).join("")
+    const rows = Array.from({ length: 13 }, (_, i) => `<tr class="episode-row ${i >= 10 ? "upcoming" : ""} " onclick="window.location='${base}/staffel-1/episode-${i + 1}'"><th>${i + 1}</th></tr>`).join("")
+    site[base] = `<li><a href="${base}/staffel-1" title="Staffel 1">1</a></li>`
+    site[`${base}/staffel-1`] = site[base] + nav + "<table>" + rows + "</table>"
+}
 
 // Markup of aniworld.to since Dec 2026
 const hosters = (items) => "<ul>" + items.map(([lang, hoster, target]) =>
     `<li class="hb-host-li" data-hb-link-id="1"><button type="button"\n class="link-box dropdown-item hb-item hb-host-item"\n data-link-id="1"\n data-play-url="${target}"\n data-auto-embed="1"\n data-provider-name="${hoster}"\n data-language-label="x"\n data-language-id="${lang}">` +
     `<span class="hb-item__text">${hoster}</span></button></li>`).join("") + "</ul>"
+
+// VOE's encoding, the reverse of what the provider decodes
+function voeEncode(obj) {
+    let s = Buffer.from(JSON.stringify(obj)).toString("base64")
+    s = s.split("").reverse().map((c) => String.fromCharCode(c.charCodeAt(0) + 3)).join("")
+    s = Buffer.from(s, "latin1").toString("base64")
+    s = s.slice(0, 4) + "@$" + s.slice(4, 9) + "#&" + s.slice(9)
+    return s.replace(/[a-zA-Z]/g, (c) => { const b = c <= "Z" ? 65 : 97; return String.fromCharCode((c.charCodeAt(0) - b + 13) % 26 + b) })
+}
 
 async function fetchStub(url, opts) {
     opts = opts || {}
@@ -78,6 +95,9 @@ async function fetchStub(url, opts) {
         const shows = slug ? [{ url: `/anime/${slug}`, name: kw }, { url: "/support/anime", name: "x" }] : []
         return { status: 200, text: async () => JSON.stringify({ shows, episodes: [] }) }
     }
+    if (url === "https://aniworld.to/redirect/voe") return { url: "https://voe.sx/e/abc", text: async () => "<script>window.location.href = 'https://lori.example/e/abc';</script>" }
+    if (url === "https://lori.example/e/abc") return { url, text: async () => "<script>var source='https://decoy.example/bunny.mp4';</script>" +
+        `<script type="application/json">${JSON.stringify([voeEncode({ source: "https://cdn.voe.example/hls/abc/master.m3u8" })])}</script>` }
     if (url === "https://aniworld.to/redirect/vm-broken") return { url: "https://vidmoly.net/w/dead", text: async () => "" }
     if (url === "https://aniworld.to/redirect/vm") return { url: "https://vidmoly.net/w/abc123", text: async () => "<html>Checking your browser</html>" }
     if (url === "https://vidmoly.net/embed-abc123.html") {
@@ -193,6 +213,11 @@ async function check(name, fn) {
     await check("missing Staffel: clear error", async () => {
         await assert.rejects(() => p.findEpisodes("rezero-starting-life-in-another-world|s:5"), /keine Staffel 5.*nur 1, 2/)
     })
+    await check("announced episodes without a release are left out", async () => {
+        const eps = await p.findEpisodes("the-ramparts-of-ice|b:0|e:13")
+        assert.strictEqual(eps.length, 10)
+        assert.strictEqual(eps[9].url, "https://aniworld.to/anime/the-ramparts-of-ice/staffel-1/episode-10")
+    })
     await check("movie: first film", async () => {
         const r = await search("Kimetsu no Yaiba Movie: Mugen Ressha-hen", 102, false, "MOVIE")
         assert.strictEqual(r[0].id, "demon-slayer-kimetsu-no-yaiba|movie")
@@ -217,6 +242,14 @@ async function check(name, fn) {
         site["/ep3"] = hosters([["1", "VOE", "/redirect/1"], ["3", "Filemoon", "/redirect/2"]])
         await assert.rejects(() => p.findEpisodeServer({ id: "x|dub", url: "https://aniworld.to/ep3", number: 1 }, "VidMoly"),
             /Vorhanden: VOE Deutsch, Filemoon Deutsch \(UT\)/)
+    })
+    await check("stream: VOE when VidMoly is missing, past the script redirect, not the decoy", async () => {
+        site["/ep4"] = hosters([["3", "VOE", "/redirect/voe"], ["3", "Filemoon", "/redirect/2"]])
+        const r = await p.findEpisodeServer({ id: "x", url: "https://aniworld.to/ep4", number: 1 }, "VOE")
+        assert.strictEqual(r.server, "VOE")
+        assert.strictEqual(r.videoSources[0].url, "https://cdn.voe.example/hls/abc/master.m3u8")
+        assert.strictEqual(r.headers.Referer, "https://lori.example/")
+        await assert.rejects(() => p.findEpisodeServer({ id: "x", url: "https://aniworld.to/ep4", number: 1 }, "VidMoly"), /Kein VidMoly-Stream/)
     })
     console.log(failures ? "\n" + failures + " failed" : "\nall passed")
     process.exitCode = failures ? 1 : 0

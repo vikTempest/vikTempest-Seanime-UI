@@ -34,7 +34,7 @@ Version 2.0.0 bündelt alle Erweiterungen in einem Repo. Du installierst nur, wa
 | **VikTempest Anime UI** | Plugin | 2.0.0 | Startseite im Netflix-Stil, Kalender „Diese Woche“, Top 10 der Season, „Weil du X geschaut hast“, Trailer, Verlauf für Anime und Manga |
 | **Manga Auto-Pause** | Plugin | 2.0.0 | Setzt Manga automatisch auf „Pausiert“, wenn du sie lange nicht gelesen hast |
 | **Comick (ohne AniList)** | Custom Source | 2.0.0 | Manga, die es auf AniList nicht gibt, über Comick und MangaUpdates |
-| **AniWorld DE** | Online-Stream-Provider | – | Deutscher Dub und Sub von aniworld.to mit richtiger Staffelzuordnung |
+| **AniWorld** | Online-Stream-Provider | – | Deutscher Dub und Sub von aniworld.to mit richtiger Staffelzuordnung |
 | **Custom CSS** | CSS | 2.0.0 | Netflix-Look für Seanime selbst, Farben aus deinem Seanime-Theme |
 
 ## Schnellstart
@@ -46,7 +46,7 @@ In Seanime **Extensions → Add extensions → Install from URL** öffnen und de
 | VikTempest Anime UI | `https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/extensions/viktempest-anime-ui.json` |
 | Manga Auto-Pause | `https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/extensions/viktempest-autopause.json` |
 | Comick (ohne AniList) | `https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/extensions/comick-source.json` |
-| AniWorld DE | `https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/providers/aniworld/manifest.json` |
+| AniWorld | `https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/providers/aniworld/manifest.json` |
 
 Danach die Erweiterung aktivieren und die angefragten Berechtigungen bestätigen. **Updates kommen automatisch:** Jede Erweiterung zeigt auf ihre Datei in diesem Repo, Seanime meldet neue Versionen unter **Extensions**.
 
@@ -97,11 +97,11 @@ Die Farben kommen aus deinem Seanime-Theme. Empfohlen:
 
 ## AniWorld-Provider
 
-„AniWorld DE“ ist ein eigener, neu geschriebener Provider für aniworld.to (deutscher Dub und Sub, Stream über VidMoly).
+„AniWorld“ ist ein eigener, neu geschriebener Provider für aniworld.to (deutscher Dub und Sub, Stream über VidMoly oder VOE).
 
 - **Richtige Staffel:** AniList und AniWorld teilen Serien oft verschieden auf. Black Clover ist auf AniList ein Anime mit 170 Folgen, auf AniWorld Staffel 1 bis 4. Darum zählt der Provider über AniList die Folgen aller Staffeln davor und nimmt ab der passenden Folge die Episoden auf AniWorld, egal in welcher Staffel sie dort liegen. Geht das nicht, entscheidet die Staffelnummer aus dem Titel („Season 2“, „2nd Season“, „II“, „Staffel 2“) oder aus AniList.
 - **Zweite Hälfte einer Staffel** (z. B. Food Wars „San no Sara – Tootsuki Ressha-hen“) bekommt die Folgen hinter der ersten Hälfte.
-- **Stream:** VidMoly mit dem nötigen Referer, sonst lädt der Player endlos. Fehlt VidMoly, sagt die Fehlermeldung, welche Hoster und Sprachen AniWorld für die Folge hat.
+- **Stream:** VidMoly mit dem nötigen Referer, sonst lädt der Player endlos. Neue Folgen haben oft erst später einen VidMoly-Link, dafür gibt es VOE als zweiten Server. Filemoon und Doodstream gehen nicht, beide stecken hinter einer Bot-Sperre. Noch nicht erschienene Folgen werden nicht angezeigt.
 
 Installieren: unter **Extensions** → „Add extensions“ → „Install from URL“:
 
@@ -109,7 +109,7 @@ Installieren: unter **Extensions** → „Add extensions“ → „Install from 
 https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/providers/aniworld/manifest.json
 ```
 
-Vorher alle anderen AniWorld-Einträge unter **Extensions** deinstallieren. Danach beim Stream „AniWorld DE“ wählen. Passt eine Staffel trotzdem nicht, hilft „Manual match“ beim Stream.
+Vorher alle anderen AniWorld-Einträge unter **Extensions** deinstallieren. Danach beim Stream „AniWorld“ wählen. Passt eine Staffel trotzdem nicht, hilft „Manual match“ beim Stream.
 
 ## Voraussetzungen und Datenschutz
 
