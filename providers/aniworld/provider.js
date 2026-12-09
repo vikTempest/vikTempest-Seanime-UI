@@ -175,10 +175,16 @@ function seasonLinks(showHtml, slug) {
 }
 
 // Episodes on a Staffel page, in order: [{ url, number }]
+// Announced but not released episodes are left out: aniworld.to marks their row and nav link "upcoming"
 function episodeLinks(html, slug, season) {
     const out = []
     const seen = {}
-    const re = new RegExp(`href="(/anime/${escapeRe(slug)}/staffel-${season}/episode-(\\d+))"`, "g")
+    const path = `/anime/${escapeRe(slug)}/staffel-${season}/episode-(\\d+)`
+    const tags = String(html).match(new RegExp(`<(?:a|tr)\\b[^>]*${path}[^>]*>`, "g")) || []
+    tags.forEach((tag) => {
+        if (/\bclass="[^"]*\bupcoming\b/.test(tag)) seen[tag.match(new RegExp(path))[0]] = true
+    })
+    const re = new RegExp(`href="(${path})"`, "g")
     let m
     while ((m = re.exec(html)) !== null) {
         if (seen[m[1]]) continue

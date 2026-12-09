@@ -57,6 +57,14 @@ show("food-wars-shokugeki-no-sma", { 1: 24, 2: 13, 3: 24, 4: 12, 5: 13 })
 show("black-clover", { 1: 51, 2: 51, 3: 52, 4: 16, 5: 3 }, true)
 show("rezero-starting-life-in-another-world", { 1: 25, 2: 25 })
 show("overlord", { 1: 13, 2: 13, 3: 13, 4: 13 })
+// Staffel with announced episodes 11-13, marked like aniworld.to does
+{
+    const base = "/anime/the-ramparts-of-ice"
+    const nav = Array.from({ length: 13 }, (_, i) => `<li><a href="${base}/staffel-1/episode-${i + 1}" class=" alphabet-link nav-link ${i >= 10 ? "  upcoming" : ""}">${i + 1}</a></li>`).join("")
+    const rows = Array.from({ length: 13 }, (_, i) => `<tr class="episode-row ${i >= 10 ? "upcoming" : ""} " onclick="window.location='${base}/staffel-1/episode-${i + 1}'"><th>${i + 1}</th></tr>`).join("")
+    site[base] = `<li><a href="${base}/staffel-1" title="Staffel 1">1</a></li>`
+    site[`${base}/staffel-1`] = site[base] + nav + "<table>" + rows + "</table>"
+}
 
 // Markup of aniworld.to since Dec 2026
 const hosters = (items) => "<ul>" + items.map(([lang, hoster, target]) =>
@@ -192,6 +200,11 @@ async function check(name, fn) {
     })
     await check("missing Staffel: clear error", async () => {
         await assert.rejects(() => p.findEpisodes("rezero-starting-life-in-another-world|s:5"), /keine Staffel 5.*nur 1, 2/)
+    })
+    await check("announced episodes without a release are left out", async () => {
+        const eps = await p.findEpisodes("the-ramparts-of-ice|b:0|e:13")
+        assert.strictEqual(eps.length, 10)
+        assert.strictEqual(eps[9].url, "https://aniworld.to/anime/the-ramparts-of-ice/staffel-1/episode-10")
     })
     await check("movie: first film", async () => {
         const r = await search("Kimetsu no Yaiba Movie: Mugen Ressha-hen", 102, false, "MOVIE")
