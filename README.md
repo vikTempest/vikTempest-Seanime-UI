@@ -97,11 +97,11 @@ Die Farben kommen aus deinem Seanime-Theme. Empfohlen:
 
 ## AniWorld-Provider
 
-„AniWorld“ ist ein eigener, neu geschriebener Provider für aniworld.to (deutscher Dub und Sub, Stream über VidMoly).
+„AniWorld“ ist ein eigener, neu geschriebener Provider für aniworld.to (deutscher Dub und Sub, Stream über VidMoly oder VOE).
 
 - **Richtige Staffel:** AniList und AniWorld teilen Serien oft verschieden auf. Black Clover ist auf AniList ein Anime mit 170 Folgen, auf AniWorld Staffel 1 bis 4. Darum zählt der Provider über AniList die Folgen aller Staffeln davor und nimmt ab der passenden Folge die Episoden auf AniWorld, egal in welcher Staffel sie dort liegen. Geht das nicht, entscheidet die Staffelnummer aus dem Titel („Season 2“, „2nd Season“, „II“, „Staffel 2“) oder aus AniList.
 - **Zweite Hälfte einer Staffel** (z. B. Food Wars „San no Sara – Tootsuki Ressha-hen“) bekommt die Folgen hinter der ersten Hälfte.
-- **Stream:** VidMoly mit dem nötigen Referer, sonst lädt der Player endlos. Fehlt VidMoly, sagt die Fehlermeldung, welche Hoster und Sprachen AniWorld für die Folge hat.
+- **Stream:** VidMoly mit dem nötigen Referer, sonst lädt der Player endlos. Neue Folgen haben oft erst später einen VidMoly-Link, dafür gibt es VOE als zweiten Server. Filemoon und Doodstream gehen nicht, beide stecken hinter einer Bot-Sperre. Noch nicht erschienene Folgen werden nicht angezeigt.
 
 Installieren: unter **Extensions** → „Add extensions“ → „Install from URL“:
 

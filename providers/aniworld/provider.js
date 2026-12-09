@@ -261,6 +261,59 @@ async function vidmolyStream(target) {
     return url ? { url: url, headers: headers } : null
 }
 
+// ---------------------------------------------------------------- VOE
+// Fallback for episodes that have no VidMoly link yet (aniworld.to adds VidMoly later)
+
+function b64(s) {
+    const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    s = String(s).replace(/[^A-Za-z0-9+/]/g, "")
+    let out = ""
+    let bits = 0
+    let acc = 0
+    for (let i = 0; i < s.length; i++) {
+        acc = (acc << 6) | abc.indexOf(s[i])
+        bits += 6
+        if (bits >= 8) {
+            bits -= 8
+            out += String.fromCharCode((acc >> bits) & 255)
+        }
+    }
+    return out
+}
+
+// The JSON in <script type="application/json">["..."]</script>: rot13, markers out, base64,
+// every char -3, reversed, base64 -> { source: master.m3u8, ... }
+function voeDecode(encoded) {
+    let s = String(encoded).replace(/[a-zA-Z]/g, (c) => {
+        const base = c <= "Z" ? 65 : 97
+        return String.fromCharCode((c.charCodeAt(0) - base + 13) % 26 + base)
+    })
+    s = s.split(/@\$|\^\^|~@|%\?|\*~|!!|#&/).join("")
+    s = b64(s).split("").map((c) => String.fromCharCode(c.charCodeAt(0) - 3)).reverse().join("")
+    return JSON.parse(b64(s))
+}
+
+// aniworld.to redirect link -> { url, headers } of the HLS stream
+async function voeStream(target) {
+    let res = await fetch(target, { headers: { "User-Agent": UA, "Referer": SITE + "/" } })
+    let html = await res.text()
+    let url = String(res.url || target)
+    // voe.sx sends the browser on to a changing domain by script
+    const hop = html.match(/window\.location(?:\.href)?\s*=\s*['"]([^'"]+)['"]/)
+    if (hop && !/<script type="application\/json">/.test(html)) {
+        res = await fetch(hop[1], { headers: { "User-Agent": UA, "Referer": url } })
+        html = await res.text()
+        url = String(res.url || hop[1])
+    }
+    const m = html.match(/<script type="application\/json">\s*(\[[\s\S]*?\])\s*<\/script>/)
+    if (!m) return null
+    // The page also has a plain "var source=" with a decoy video, only the encoded JSON counts
+    const data = voeDecode(JSON.parse(m[1])[0])
+    if (!data || !data.source) return null
+    const origin = (url.match(/^https?:\/\/[^/]+/) || [""])[0]
+    return { url: data.source, headers: { "User-Agent": UA, "Referer": origin + "/", "Origin": origin } }
+}
+
 // ---------------------------------------------------------------- ids
 // Search result id: "<slug>|s:2|o:12|b:170|e:12|dub" or "<slug>|movie|dub"
 // b: AniList TV episodes before this entry (missing if unknown), e: its episodes (missing if unknown)
@@ -300,7 +353,7 @@ function readId(id) {
 class Provider {
     getSettings() {
         return {
-            episodeServers: ["VidMoly"],
+            episodeServers: ["VidMoly", "VOE"],
             supportsDub: true,
         }
     }
@@ -416,12 +469,15 @@ class Provider {
         throw new Error(`AniWorld hat in Staffel ${q.season} von "${q.slug}" nur ${episodes.length} Folgen.`)
     }
 
-    async findEpisodeServer(episode, _server) {
+    async findEpisodeServer(episode, server) {
+        const voe = /voe/i.test(String(server))
+        const hoster = voe ? /^voe$/i : /vidmoly/i
+        const name = voe ? "VOE" : "VidMoly"
         const dub = String(episode.id).endsWith("|dub")
         const links = hosterLinks(await page(episode.url))
         const order = dub ? LANGS.dub : LANGS.sub
         const candidates = links
-            .filter((l) => /vidmoly/i.test(l.hoster) && order.indexOf(l.lang) >= 0)
+            .filter((l) => hoster.test(l.hoster) && order.indexOf(l.lang) >= 0)
             .sort((a, b) => order.indexOf(a.lang) - order.indexOf(b.lang))
 
         if (!candidates.length) {
@@ -430,21 +486,21 @@ class Provider {
                 const label = `${l.hoster || "?"} ${LANG_NAMES[l.lang] || l.lang}`
                 if (have.indexOf(label) < 0) have.push(label)
             })
-            throw new Error((dub ? "Kein deutscher Dub bei VidMoly für diese Folge." : "Kein VidMoly-Stream für diese Folge.") +
+            throw new Error((dub ? `Kein deutscher Dub bei ${name} für diese Folge.` : `Kein ${name}-Stream für diese Folge.`) +
                 (have.length ? " Vorhanden: " + have.join(", ") : " AniWorld listet keine Streams dafür."))
         }
 
         for (const c of candidates) {
             let stream = null
-            try { stream = await vidmolyStream(c.target) } catch (e) { stream = null }
+            try { stream = await (voe ? voeStream : vidmolyStream)(c.target) } catch (e) { stream = null }
             if (stream) {
                 return {
-                    server: "VidMoly",
+                    server: name,
                     headers: stream.headers,
                     videoSources: [{ url: stream.url, type: "m3u8", quality: "auto", subtitles: [] }],
                 }
             }
         }
-        throw new Error("VidMoly hat keinen Stream geliefert (Seite geändert oder Cloudflare-Prüfung).")
+        throw new Error(voe ? "VOE hat keinen Stream geliefert (Seite geändert)." : "VidMoly hat keinen Stream geliefert (Seite geändert oder Cloudflare-Prüfung).")
     }
 }
