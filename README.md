@@ -31,7 +31,7 @@ Version 2.0.0 bündelt alle Erweiterungen in einem Repo. Du installierst nur, wa
 
 | Erweiterung | Typ | Version | Was sie macht |
 |---|---|---|---|
-| **VikTempest Anime UI** | Plugin | 2.0.0 | Startseite im Netflix-Stil, Kalender „Diese Woche“, Top 10 der Season, „Weil du X geschaut hast“, Trailer, Verlauf für Anime und Manga |
+| **VikTempest Anime UI (Stable)** | Plugin | 2.0.1 | Startseite im Netflix-Stil, Kalender „Diese Woche“, Top 10 der Season, „Weil du X geschaut hast“, Trailer, Verlauf für Anime und Manga |
 | **Manga Auto-Pause** | Plugin | 2.0.0 | Setzt Manga automatisch auf „Pausiert“, wenn du sie lange nicht gelesen hast |
 | **Comick (ohne AniList)** | Custom Source | 2.0.0 | Manga, die es auf AniList nicht gibt, über Comick und MangaUpdates |
 | **AniWorld** | Online-Stream-Provider | – | Deutscher Dub und Sub von aniworld.to mit richtiger Staffelzuordnung |
@@ -43,7 +43,7 @@ In Seanime **Extensions → Add extensions → Install from URL** öffnen und de
 
 | Erweiterung | Link zum Installieren |
 |---|---|
-| VikTempest Anime UI | `https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/extensions/viktempest-anime-ui.json` |
+| VikTempest Anime UI (Stable) | `https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/extensions/viktempest-anime-ui.json` |
 | Manga Auto-Pause | `https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/extensions/viktempest-autopause.json` |
 | Comick (ohne AniList) | `https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/extensions/comick-source.json` |
 | AniWorld | `https://raw.githubusercontent.com/vikTempest/vikTempest-Seanime-UI/main/providers/aniworld/manifest.json` |
