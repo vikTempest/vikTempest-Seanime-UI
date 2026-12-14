@@ -32,7 +32,7 @@ Version 2.1 bündelt alle Erweiterungen in einem Repo. Du installierst nur, was 
 
 | Erweiterung | Typ | Version | Was sie macht |
 |---|---|---|---|
-| **VikTempest Anime UI (Stable)** | Plugin | 2.1.14 | Startseite im Netflix-Stil, Kalender „Diese Woche“, Top 10 der Season, „Weil du X geschaut hast“, Trailer, Verlauf für Anime und Manga |
+| **VikTempest Anime UI (Stable)** | Plugin | 2.1.16 | Startseite im Netflix-Stil, Kalender „Diese Woche“, Top 10 der Season, „Weil du X geschaut hast“, Trailer, Verlauf für Anime und Manga |
 | **AniList Custom Ratings** | Plugin | 1.8.2 | Knopf „Bewerten“ auf Anime- und Manga-Seiten: Bewertung nach deinen AniList-Kategorien, Custom Lists |
 | **Manga Auto-Pause** | Plugin | 2.0.0 | Setzt Manga automatisch auf „Pausiert“, wenn du sie lange nicht gelesen hast |
 | **Comick (ohne AniList)** | Custom Source | 2.0.0 | Manga, die es auf AniList nicht gibt, über Comick und MangaUpdates |
@@ -74,10 +74,11 @@ Die neue Oberfläche für Serien, Staffeln und den Player.
 - **Discover-Suche** findet Anime und Manga in einer Anfrage.
 - **Manga-Seite:** pausierte Manga mit neuen Kapiteln werden hervorgehoben, Kapitelnamen von Quellen wie Atsumaru werden vereinheitlicht.
 - **Folgen-Tab** auf jeder Anime-Seite: die nächste Folge ist eingerahmt („Als Nächstes“), angefangene Folgen haben einen Fortschrittsbalken. Darüber die **Staffel-Auswahl** für Serien mit mehreren Staffeln.
-- **Banner** oben auf der Startseite: „Weiterschauen · Folge N“ startet direkt, „+“ setzt einen Anime auf deine Liste.
+- **Banner** oben auf der Startseite: „Weiterschauen · Folge N“ startet direkt, „+“ setzt einen Anime auf deine Liste, danach zeigt ein Haken, dass er drauf ist. Auf der Manga-Seite genauso für Manga.
 - **Zufall** in den Überschriften deiner „My Lists“-Reihen (Planning, Paused …): öffnet einen zufälligen Anime aus genau dieser Liste.
 - **Top dieser Season** nach Bewertung oder Beliebtheit, als Top 10, 20 oder 30.
 - **Karussells einzeln an und aus:** Jede eigene Reihe auf Startseite und Manga-Seite lässt sich in den Einstellungen abschalten.
+- **Fehler melden:** Die Erweiterung merkt sich ihre eigenen Fehler auf deinem PC. Unter Einstellungen → „Fehler melden“ siehst du den Bericht und öffnest damit ein vorausgefülltes GitHub-Issue. Es wird nichts von selbst verschickt.
 - **Eigene Einstellungen** in der Erweiterung, siehe Bild unten.
 
 ![Einstellungen](docs/images/einstellungen.png)
@@ -134,7 +135,7 @@ Vorher alle anderen AniWorld-Einträge unter **Extensions** deinstallieren. Dana
 
 - Seanime mit Plugin-Unterstützung (getestet mit Seanime Denshi 3.10).
 - Ein verbundenes AniList-Konto.
-- Alle Erweiterungen laufen lokal auf deinem Seanime-Server. Daten gehen nur an AniList, Comick, MangaUpdates, aniworld.to und, falls du den Verlauf-Sync einschaltest, an dein eigenes privates GitHub Gist.
+- Alle Erweiterungen laufen lokal auf deinem Seanime-Server. Daten gehen nur an AniList, Comick, MangaUpdates, aniworld.to und, falls du den Verlauf-Sync einschaltest, an dein eigenes privates GitHub Gist. Ein Fehlerbericht geht nur raus, wenn du ihn selbst als GitHub-Issue abschickst.
 - AniList erlaubt 30 Anfragen pro Minute. Die Erweiterungen halten sich zurück und machen bei „too many requests“ eine Pause.
 
 ## Für Entwickler
