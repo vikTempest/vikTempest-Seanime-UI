@@ -33,7 +33,7 @@ Version 2.1 bündelt alle Erweiterungen in einem Repo. Du installierst nur, was 
 | Erweiterung | Typ | Version | Was sie macht |
 |---|---|---|---|
 | **VikTempest Anime UI (Stable)** | Plugin | 2.1.0 | Startseite im Netflix-Stil, Kalender „Diese Woche“, Top 10 der Season, „Weil du X geschaut hast“, Trailer, Verlauf für Anime und Manga |
-| **AniList Custom Ratings** | Plugin | 1.8.2 | Knopf „Bewerten“ auf Anime- und Manga-Seiten: Bewertung nach deinen AniList-Kategorien, Custom Lists |
+| **AniList Custom Ratings** | Plugin | 2.1.0 | Knopf „Bewerten“ auf Anime- und Manga-Seiten: Bewertung nach deinen AniList-Kategorien, Custom Lists |
 | **Manga Auto-Pause** | Plugin | 2.0.0 | Setzt Manga automatisch auf „Pausiert“, wenn du sie lange nicht gelesen hast |
 | **Comick (ohne AniList)** | Custom Source | 2.0.0 | Manga, die es auf AniList nicht gibt, über Comick und MangaUpdates |
 | **AniWorld** | Online-Stream-Provider | – | Deutscher Dub und Sub von aniworld.to mit richtiger Staffelzuordnung |
